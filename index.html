@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sylvarian Leaf Verifier</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f4f4;
+      text-align: center;
+      padding: 2em;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    input {
+      padding: 0.5em;
+      font-size: 1.2em;
+      width: 100px;
+      text-align: center;
+    }
+    button {
+      padding: 0.5em 1em;
+      font-size: 1em;
+      margin-left: 1em;
+      cursor: pointer;
+    }
+    #result {
+      margin-top: 1em;
+      font-size: 1.2em;
+      font-weight: bold;
+      padding: 1em;
+      border-radius: 8px;
+      display: inline-block;
+    }
+    .valid {
+      background-color: #d4edda;
+      color: #155724;
+      border: 2px solid #28a745;
+    }
+    .invalid {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 2px solid #dc3545;
+    }
+    #qrcode {
+      margin-top: 1em;
+    }
+    #reader {
+      margin-top: 2em;
+      width: 300px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔍 Sylvarian Leaf Verifier</h1>
+  <p>Enter bill value to generate and mint:</p>
+  <input type="number" id="billInput" placeholder="e.g. 25" />
+  <button onclick="generateQR()">Generate QR</button>
+  <div id="qrcode"></div>
+  <div id="result"></div>
+  <div id="reader"></div>
+
+  <script>
+    function generateQR() {
+      const value = document.getElementById('billInput').value;
+      if (!value || isNaN(value)) return;
+
+      const qrCode = `Sylvarian Leaf:${value}`;
+      const name = `${value} Leaf`;
+
+      // Generate the QR visually
+      document.getElementById('qrcode').innerHTML = '';
+      QRCode.toCanvas(document.createElement('canvas'), qrCode, function (error, canvas) {
+        if (error) console.error(error);
+        document.getElementById('qrcode').appendChild(canvas);
+      });
+
+      // Send to server to mint
+      fetch('/mint', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          qrCode: qrCode,
+          denomination: parseInt(value),
+          name: name
+        })
+      })
+      .then(res => res.json())
+      .then(data => console.log(data))
+      .catch(err => console.error('Minting failed:', err));
+    }
+
+    function onScanSuccess(decodedText) {
+      const result = document.getElementById('result');
+
+      fetch('/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ qrCode: decodedText })
+      })
+      .then(res => res.json())
+      .then(data => {
+        result.textContent = data.message;
+        result.className = data.valid ? 'valid' : 'invalid';
+      })
+      .catch(err => {
+        result.textContent = "Verification failed.";
+        result.className = 'invalid';
+        console.error(err);
+      });
+    }
+
+    Html5Qrcode.getCameras().then(cameras => {
+      if (cameras && cameras.length) {
+        const cameraId = cameras[0].id;
+        new Html5Qrcode("reader").start(
+          cameraId,
+          { fps: 10, qrbox: 250 },
+          onScanSuccess
+        );
+      }
+    }).catch(err => {
+      document.getElementById('reader').innerHTML = "Camera access failed.";
+      console.error(err);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "Sylvarian Leaf:1": {
+    "denomination": 1,
+    "name": "1 Leaf",
+    "valid": true
+  },
+  "Sylvarian Leaf:5": {
+    "denomination": 5,
+    "name": "5 Leaf",
+    "valid": true
+  },
+  "Sylvarian Leaf:10": {
+    "denomination": 10,
+    "name": "10 Leaf",
+    "valid": true
+  },
+  "Sylvarian Leaf:25": {
+    "denomination": 25,
+    "name": "25 Leaf",
+    "valid": true
+  },
+  "Sylvarian Leaf:50": {
+    "denomination": 50,
+    "name": "50 Leaf",
+    "valid": true
+  },
+  "Sylvarian Leaf:75": {
+    "denomination": 75,
+    "name": "75 Leaf",
+    "valid": true
+  },
+  "Sylvarian Leaf:100": {
+    "denomination": 100,
+    "name": "100 Leaf",
+    "valid": true
+  },
+  "Sylvarian Leaf:250": {
+    "denomination": 250,
+    "name": "250 Leaf",
+    "valid": true
+  }
+}
